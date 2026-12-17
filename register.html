@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Join InfyLink — pick your profile type, verify your identity (simulated DigiLocker), and start solving real problems." />
+  <title>Join / Register · InfyLink</title>
+  <script src="js/auth.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-page="register">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation"></aside>
+    <main class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <div class="content" id="content" style="max-width:900px">
+        <div class="eyebrow">JOIN INFYLINK</div><h1 class="page-title">One account.<br>Every role you need.</h1><p class="subtitle">Pick your profile type, verify what matters, and get a profile built on work — not self-claims. You can switch on more roles later.</p>
+
+        <div class="wizard" id="wizardSteps">
+          <div class="wizard-step active" data-step="1">Profile type</div>
+          <div class="wizard-step" data-step="2">Your details</div>
+          <div class="wizard-step" data-step="3">Verification</div>
+        </div>
+
+        <form id="registerForm">
+          <!-- Step 1 -->
+          <section class="panel" id="step1" style="margin-top:18px">
+            <h3>1 · I am a…</h3><p class="panel-sub">Choose the profile type that fits you today — you can hold several roles at once.</p>
+            <div class="type-grid" id="typeGrid"></div>
+            <div class="form-actions"><button type="button" class="btn btn-primary" id="toStep2">Continue <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+          </section>
+
+          <!-- Step 2 -->
+          <section class="panel" id="step2" style="margin-top:18px" hidden>
+            <h3>2 · Your details</h3><p class="panel-sub">Basic identity — used for the simulated OTP check. Don't enter sensitive data.</p>
+            <div class="form-grid">
+              <div class="form-group full"><label for="r-name">Full name *</label><input class="field" id="r-name" name="name" required maxlength="70" placeholder="As on your ID"/></div>
+              <div class="form-group"><label for="r-email">Email *</label><input class="field" id="r-email" name="email" type="email" required placeholder="you@example.com"/></div>
+              <div class="form-group"><label for="r-city">City</label><input class="field" id="r-city" name="city" maxlength="40" placeholder="Pimpri-Chinchwad"/></div>
+              <div class="form-group full"><label for="r-phone">Phone (simulated OTP)</label>
+                <div class="otp-row"><input class="field" id="r-phone" name="phone" maxlength="15" placeholder="+91 98XXX XXXXX" style="max-width:220px"/><button type="button" class="btn btn-secondary btn-sm" id="sendOtpBtn">Send OTP</button><span class="status hidden" id="phoneVerifiedPill" style="display:inline-flex;align-items:center;gap:5px">Phone verified <svg class="icon" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+              </div>
+            </div>
+            <div class="form-actions"><button type="button" class="btn btn-ghost" id="backTo1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg> Back</button><button type="button" class="btn btn-primary" id="toStep3">Continue <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+          </section>
+
+          <!-- Step 3 -->
+          <section class="panel" id="step3" style="margin-top:18px" hidden>
+            <h3>3 · Verify what you claim</h3><p class="panel-sub">Simulated checks — no document leaves this browser. Verified badges unlock trust-weighted applications.</p>
+            <div class="cred-row"><span class="cred-check" id="emailPill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b>Email</b><small id="emailDetail">Verified via link sent on signup</small></div></div>
+            <div class="cred-row"><span class="cred-check cred-pending" id="digiPill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11.5v5M12 8h.01"/></svg></span><div><b>DigiLocker identity (simulated)</b><small id="digiDetail">Aadhaar-based eKYC — one click, no upload</small></div><button type="button" class="btn btn-secondary btn-sm" id="digiBtn">Verify with DigiLocker</button></div>
+            <div class="cred-row" id="orgCredRow" style="display:none"><span class="cred-check cred-pending" id="orgPill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11.5v5M12 8h.01"/></svg></span><div style="flex:1"><b id="orgCredLabel">Institution / Employer</b><input class="field" id="orgCredInput" style="margin-top:6px;max-width:340px" placeholder="e.g. PCCoE · EMP-2210"/><small id="orgCredDetail">Enter your institution or employee ID to cross-check</small></div><button type="button" class="btn btn-secondary btn-sm" id="orgVerifyBtn">Verify</button></div>
+            <div class="form-actions"><button type="button" class="btn btn-ghost" id="backTo2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg> Back</button><button type="submit" class="btn btn-primary" id="finishBtn">Create my InfyLink ID <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+            <p class="prototype-note">Prototype: verification calls are simulated with local delays. Production would integrate real DigiLocker, institution APIs and NGO registries (12A/80G, Darpan).</p>
+          </section>
+        </form>
+      </div>
+      <footer class="footer">© 2026 InfyLink <span>•</span> Post. Solve. Verify.</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/shell.js?v=3"></script>
+  <script>
+    const S = window.ILStore, IL = window.IL, db = S.db;
+    const esc = IL.esc;
+    const PROFILE_TYPES = [
+      {id:"student",  icon:"gradCap", name:"Student",              desc:"Projects, internships, campus work", roles:["solver"]},
+      {id:"employee", icon:"briefcase", name:"Employee",             desc:"Side projects & impact at work",     roles:["solver","poster"]},
+      {id:"freelancer",icon:"code",name:"Freelancer",           desc:"Paid gigs with verified delivery",   roles:["solver"]},
+      {id:"business", icon:"building", name:"Business owner",       desc:"GST/Udyam verified · hire affordably",roles:["poster"]},
+      {id:"retired",  icon:"sun", name:"Retired professional", desc:"Mentor & advise from experience",    roles:["mentor","solver"]},
+      {id:"homemaker",icon:"home", name:"Homemaker",            desc:"Flexible micro-work from home",      roles:["solver"]},
+      {id:"ngo",      icon:"heart", name:"NGO representative",   desc:"12A/80G or Darpan verified · post & sponsor", roles:["poster","ngo"]}
+    ];
+    let chosen = null;
+    const typeGrid = document.getElementById("typeGrid");
+    typeGrid.innerHTML = PROFILE_TYPES.map(t=>`<button type="button" class="type-card" data-type="${t.id}" role="radio" aria-checked="false"><span class="t-icon" aria-hidden="true">${ILIcon(t.icon, "t-svg")}</span><b>${t.name}</b><small>${t.desc}</small></button>`).join("");
+
+    const stepEls=[document.getElementById("step1"),document.getElementById("step2"),document.getElementById("step3")];
+    const wizardDots=[...document.querySelectorAll(".wizard-step")];
+    function goTo(step){
+      stepEls.forEach((s,i)=>s.hidden = i!==step-1);
+      wizardDots.forEach((d,i)=>{d.classList.toggle("active",i===step-1);d.classList.toggle("done",i<step-1)});
+      window.scrollTo(0,0);
+    }
+
+    typeGrid.addEventListener("click",e=>{
+      const card=e.target.closest(".type-card"); if(!card) return;
+      chosen=PROFILE_TYPES.find(t=>t.id===card.dataset.type);
+      typeGrid.querySelectorAll(".type-card").forEach(c=>{const on=c===card;c.classList.toggle("selected",on);c.setAttribute("aria-checked",String(on))});
+    });
+
+    document.getElementById("toStep2").addEventListener("click",()=>{ if(!chosen){IL.toast("Pick a profile type to continue");return;} goTo(2); });
+    document.getElementById("backTo1").addEventListener("click",()=>goTo(1));
+    document.getElementById("backTo2").addEventListener("click",()=>goTo(2));
+
+    // Phone OTP simulation
+    const sendOtpBtn=document.getElementById("sendOtpBtn"), phonePill=document.getElementById("phoneVerifiedPill");
+    sendOtpBtn.addEventListener("click",()=>{
+      const phone=document.getElementById("r-phone");
+      if(!phone.value.trim() || phone.value.trim().length<10){IL.toast("Enter a valid phone number");return;}
+      sendOtpBtn.disabled=true; sendOtpBtn.textContent="Sending…";
+      setTimeout(()=>{ sendOtpBtn.innerHTML="OTP sent "+ILIcon("check"); phonePill.classList.remove("hidden"); IL.toast("OTP sent (simulated) — verified"); },900);
+    });
+
+    // Organisation credential configuration by type
+    const orgRow=document.getElementById("orgCredRow"), orgLabel=document.getElementById("orgCredLabel"), orgInput=document.getElementById("orgCredInput"), orgDetail=document.getElementById("orgCredDetail");
+    function configureOrgCred(){
+      orgRow.style.display="flex";
+      const map={student:["Institution","College name or student ID","e.g. PCCoE · 24107012"],employee:["Employer","Company name or employee ID","e.g. Infosys · EMP-2210"],freelancer:["Professional identity","Portfolio URL or GitHub handle","e.g. github.com/harshal"],business:["GST / Udyam","Your GSTIN or Udyam number","e.g. 27ABCDE1234F1Z5"],retired:["Past institution / employer","Last organisation + employee/ID card","e.g. BHEL · retired 2019"],homemaker:["Local reference (optional)","Neighbourhood group or reference ID","e.g. Sakhi Thrift Co. ref"],ngo:["12A / 80G or Darpan ID","Your NGO's registration number","e.g. E/12345/Pune or Darpan ID"]};
+      const[l,d,ph]=map[chosen.id]; orgLabel.textContent=l; orgDetail.textContent=d; orgInput.placeholder=ph;
+    }
+    document.getElementById("toStep3").addEventListener("click",()=>{
+      const name=document.getElementById("r-name"), email=document.getElementById("r-email");
+      if(!name.value.trim() || !email.value.trim() || !email.checkValidity()){IL.toast("Name and a valid email are required");return;}
+      document.getElementById("emailDetail").textContent = email.value.trim()+" · verified (simulated)";
+      configureOrgCred(); goTo(3);
+    });
+
+    // DigiLocker simulation
+    const digiBtn=document.getElementById("digiBtn"), digiPill=document.getElementById("digiPill"), digiDetail=document.getElementById("digiDetail");
+    let digiVerified=false;
+    digiBtn.addEventListener("click",()=>{
+      digiBtn.disabled=true; digiBtn.textContent="Contacting DigiLocker…";
+      setTimeout(()=>{ digiVerified=true; digiBtn.innerHTML="Verified "+ILIcon("check"); digiPill.innerHTML=ILIcon("check"); digiPill.classList.remove("cred-pending"); digiDetail.textContent="eKYC matched · verified today (simulated)"; IL.toast("DigiLocker verification successful (simulated)"); },1400);
+    });
+
+    // Org credential simulation
+    const orgVerifyBtn=document.getElementById("orgVerifyBtn"), orgPill=document.getElementById("orgPill");
+    let orgVerified=false;
+    orgVerifyBtn.addEventListener("click",()=>{
+      if(!orgInput.value.trim()){IL.toast("Enter the credential first");return;}
+      orgVerifyBtn.disabled=true; orgVerifyBtn.innerHTML="Checking registry…";
+      setTimeout(()=>{ orgVerified=true; orgVerifyBtn.innerHTML="Verified "+ILIcon("check"); orgPill.innerHTML=ILIcon("check"); orgPill.classList.remove("cred-pending"); orgDetail.textContent="Registry match found (simulated)"; IL.toast("Organisation credential verified (simulated)"); },1300);
+    });
+
+    // Finish
+    document.getElementById("registerForm").addEventListener("submit",e=>{
+      e.preventDefault();
+      const name=document.getElementById("r-name").value.trim();
+      db.registration={name, email:document.getElementById("r-email").value.trim(), city:document.getElementById("r-city").value.trim(), profileType:chosen?chosen.name:"Member", roles:chosen?chosen.roles:["solver"], digiLocker:digiVerified, orgCredential:orgVerified, date:new Date().toISOString()};
+      S.saveDB();
+      if (window.ILAuth) window.ILAuth.signInRaw({name, email: db.registration.email, headline: db.registration.profileType, type: db.registration.profileType}, true);
+      IL.toast(`Welcome to InfyLink, ${name.split(" ")[0]}!`);
+      location.href="overview.html";
+    });
+  </script>
+</body>
+</html>

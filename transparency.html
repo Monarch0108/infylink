@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="InfyLink transparency dashboard — problem-level funds raised, donor wall, verified organisations and solved outcomes." />
+  <title>Transparency · InfyLink</title>
+  <script src="js/auth.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-page="transparency">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation"></aside>
+    <main class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <div class="content" id="content">
+        <div class="eyebrow">TRANSPARENCY DASHBOARD</div><h1 class="page-title">Every rupee,<br>traceable to a problem.</h1><p class="subtitle">Problem-level funding means donors see the goal, the progress and the verified outcome — not just a general cause.</p>
+        <div class="stats" style="margin-top:22px" id="transparencyStats"></div>
+        <div class="two-col" style="grid-template-columns:1.45fr 1fr;align-items:start">
+          <div class="panel">
+            <h3>Where the money goes</h3><p class="panel-sub">Live funding progress for every funded problem on the board.</p>
+            <div id="fundList"></div>
+            <h3 style="margin-top:20px">Solved ledger</h3><p class="panel-sub">Completed outcomes with poster rating.</p>
+            <div class="board-table" style="overflow-x:auto"><table class="board-table"><thead><tr><th>Problem</th><th>Solver</th><th>Rating</th><th>Status</th></tr></thead><tbody id="solvedLedger"></tbody></table></div>
+          </div>
+          <div style="display:grid;gap:16px">
+            <div class="panel">
+              <h3>Donor wall</h3><p class="panel-sub">Most recent sponsors (this browser).</p>
+              <div id="donorWall"></div>
+            </div>
+            <div class="panel">
+              <h3>Verified organisations</h3><p class="panel-sub">12A/80G, Darpan (NGO) · GST, Udyam (Business)</p>
+              <div id="verifiedOrgs"></div>
+            </div>
+          </div>
+        </div>
+        <div class="notice">Figures marked “platform” are illustrative sample totals for the demo. Board totals and the donor wall update live as you sponsor problems. No payment gateway is connected — see <a class="link-button" href="report.html">Project Report <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a> for the production plan.</div>
+      </div>
+      <footer class="footer">© 2026 InfyLink <span>•</span> Post. Solve. Verify.</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/shell.js?v=3"></script>
+  <script>
+    const S = window.ILStore, IL = window.IL, db = S.db;
+    const esc = IL.esc;
+    const funded = db.problems.filter(p=>p.fundingGoal>0);
+    const boardRaised = db.problems.reduce((a,p)=>a+(p.raised||0),0);
+    const boardGoal = funded.reduce((a,p)=>a+p.fundingGoal,0);
+    const myGiving = db.donations.filter(d=>d.donor.startsWith("Harshal")).reduce((a,d)=>a+d.amount,0);
+
+    document.getElementById("transparencyStats").innerHTML = [
+      {top:"Raised at problem level", icon:"rupee", n:S.inr(boardRaised), note:`of ${S.inr(boardGoal)} pledged across ${funded.length} funded problems`},
+      {top:"Problems solved", icon:"checkCircle", n:"132", note:"Platform total · sample data"},
+      {top:"Verified organisations", icon:"building", n:db.verifiedOrgs.length, note:"NGOs and businesses with documents checked"},
+      {top:"You've sponsored", icon:"heart", n:S.inr(myGiving), note:`${db.donations.filter(d=>d.donor.startsWith("Harshal")).length} contribution(s) recorded here`}
+    ].map(s=>`<div class="stat-card"><div class="stat-top">${s.top} <span class="stat-icon">${ILIcon(s.icon)}</span></div><div class="stat-number" style="font-size:22px">${s.n}</div><div class="stat-note">${s.note}</div></div>`).join("");
+
+    document.getElementById("fundList").innerHTML = funded.map(p=>{
+      const pct = Math.min(100, Math.round(p.raised/p.fundingGoal*100));
+      return `<div class="fund-row"><div style="flex:1.1;min-width:0"><a href="problem.html?id=${p.id}" style="color:#0d253d;text-decoration:none;font-weight:600;font-size:12px">${esc(p.title)}</a><div class="muted" style="font-size:9px;margin-top:2px">${esc(p.org)} · ${esc(p.city)} · <a class="link-button" href="problem.html?id=${p.id}" style="font-size:9px">Sponsor <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></div><div class="fund-bar"><div class="funding-fill ${pct>=100?"full":""}" style="width:${pct}%"></div></div><div style="text-align:right;min-width:110px"><b style="font-size:11px">${S.inr(p.raised)}</b><div class="muted" style="font-size:9px">of ${S.inr(p.fundingGoal)} · ${pct}%</div></div></div>`;
+    }).join("");
+
+    document.getElementById("donorWall").innerHTML = db.donations.slice(0,7).map(d=>`<div class="donor-row"><span><b>${esc(d.donor)}</b><br><small class="muted">${esc(d.problem.slice(0,46))}${d.problem.length>46?"…":""}</small></span><span style="text-align:right"><b>${S.inr(d.amount)}</b><br><small class="muted">${esc(d.date)}</small></span></div>`).join("");
+
+    document.getElementById("verifiedOrgs").innerHTML = db.verifiedOrgs.map(o=>`<div class="verified-org-row"><span class="cred-check" style="width:22px;height:22px">${ILIcon("check")}</span><div style="flex:1;min-width:0"><b style="font-size:11px;color:#0d253d">${esc(o.name)}</b><small class="muted" style="display:block;font-size:9px">${esc(o.type)} · verified ${esc(o.since)}</small></div><span class="pill ${o.type==="NGO"?"green":"blue"}">${esc(o.doc)}</span></div>`).join("");
+
+    document.getElementById("solvedLedger").innerHTML = db.problems.filter(p=>p.status==="solved").map(p=>`<tr><td><a href="problem.html?id=${p.id}" style="color:inherit">${esc(p.title)}</a></td><td>${esc(p.solver||"—")}</td><td><span style="display:inline-flex;align-items:center;gap:4px">${ILIcon("starFill")} ${p.rating||"—"}</span></td><td><span class="pill green" style="display:inline-flex;align-items:center;gap:4px">${ILIcon("shield")} Verified</span></td></tr>`).join("");
+  </script>
+</body>
+</html>

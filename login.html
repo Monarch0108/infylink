@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sign in to InfyLink — post problems, solve verified work, book mentors and sponsor transparently." />
+  <title>Sign in · InfyLink</title>
+  <link rel="stylesheet" href="login.css?v=1" />
+</head>
+<body class="auth-page">
+  <a class="auth-back" href="index.html" style="position:absolute;top:20px;left:24px;z-index:5;color:#c9cdea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg> Home</a>
+
+  <!-- Left: brand story -->
+  <aside class="auth-visual" aria-hidden="true">
+    <a class="auth-brand" href="index.html" aria-label="InfyLink home" tabindex="-1">
+      <span class="auth-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+      <b>InfyLink</b>
+    </a>
+    <div class="auth-hero">
+      <span class="auth-eyebrow">Problem-first ecosystem</span>
+      <h1>Come back<br>to <em>real work</em>.</h1>
+      <p>Sign in to pick up your verified portfolio, the problems waiting for you, your streak — and the mentors and sponsors behind them.</p>
+      <ul class="auth-proof">
+        <li><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Every solved problem becomes verified proof of work — not another self-claimed skill.</li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Sponsors fund the exact problem, and you see the outcome — not just the cause.</li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Mentor Trust (Bronze · Silver · Gold) is earned through rated sessions, never bought.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="auth-float">
+        <span class="auth-float-icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 2.8v5.7c0 4.6-3 7.6-7 9.5-4-1.9-7-4.9-7-9.5V5.8L12 3Z"/><path d="M9.5 12l2 2 3.5-3.6"/></svg></span>
+        <span><b>Annadaan Trust · outcome verified</b><small>Annual report delivered — poster rated it 5/5</small></span>
+      </div>
+      <div class="auth-foot"><span><b>132</b> problems solved</span><span><b>₹2.4L</b> funded at problem level</span><span><b>7</b> verified organisations</span><span><b>1</b> link to all of it</span></div>
+    </div>
+  </aside>
+
+  <!-- Right: sign-in form -->
+  <main class="auth-panel">
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to continue. This is the prototype build — demo accounts work out of the box.</p>
+
+      <div class="auth-error" id="authError" role="alert" aria-live="assertive">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span id="authErrorText"></span>
+      </div>
+
+      <form class="auth-form" id="loginForm" novalidate>
+        <div class="auth-field">
+          <label for="loginEmail">Email</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></svg></span>
+            <input class="auth-input" id="loginEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="loginPassword">Password</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+            <input class="auth-input" id="loginPassword" name="password" type="password" placeholder="Minimum 6 characters" autocomplete="current-password" minlength="6" required />
+            <button type="button" class="auth-toggle" id="togglePassword" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-row">
+          <label class="auth-check"><input type="checkbox" id="rememberMe" name="remember" checked /> Remember me on this device</label>
+          <button type="button" class="auth-link" id="forgotPasswordBtn" style="background:none;border:0;cursor:pointer;padding:0">Forgot password?</button>
+        </div>
+
+        <button class="auth-submit" id="loginSubmit" type="submit">
+          <span class="auth-submit-label">Sign in to InfyLink</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+      </form>
+
+      <div class="auth-divider">Or use a demo account</div>
+      <div class="demo-chips" id="demoChips"></div>
+
+      <p class="auth-join">New to InfyLink? <a href="register.html">Create your InfyLink ID <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></p>
+      <p class="auth-note">Prototype authentication. Sessions live only in this browser (localStorage / sessionStorage) — no server is contacted and no real credentials are stored anywhere.</p>
+    </div>
+  </main>
+
+  <!-- Forgot password modal -->
+  <div class="auth-modal" id="forgotModal" role="dialog" aria-modal="true" aria-labelledby="forgotTitle" aria-hidden="true">
+    <div class="auth-modal-card" role="document">
+      <h3 id="forgotTitle">Reset your password</h3>
+      <p>Enter the email linked to your account. We'll send a reset link — <strong>simulated</strong>, nothing actually leaves this browser.</p>
+      <form id="forgotForm">
+        <div class="auth-field">
+          <label for="forgotEmail">Email</label>
+          <input class="auth-input" id="forgotEmail" type="email" placeholder="you@example.com" required style="padding-left:14px" />
+        </div>
+        <div class="auth-success" id="forgotSuccess" style="display:none;margin-top:14px">
+          <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          <span>If an account exists for that email, a reset link is on its way (simulated). Check your inbox — or just use <b>demo1234</b>.</span>
+        </div>
+        <div class="auth-modal-actions">
+          <button type="button" class="auth-btn-ghost" id="forgotCancel">Close</button>
+          <button type="submit" class="auth-btn-primary" id="forgotSubmit">Send reset link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/auth.js?v=1"></script>
+  <script>
+    // Already signed in? Go straight to the workspace (or ?next= target).
+    if (window.ILAuth && window.ILAuth.getSession()) {
+      window.location.replace(window.ILAuth.safeNext());
+    }
+    const auth = window.ILAuth;
+    const chipsHost = document.getElementById("demoChips");
+    const palette = ["linear-gradient(135deg,#533afd,#8a63f6)","linear-gradient(135deg,#ea2261,#f96bee)","linear-gradient(135deg,#168765,#3ecf8e)"];
+    chipsHost.innerHTML = auth.DEMO_ACCOUNTS.map((a,i) => `
+      <button type="button" class="demo-chip" data-email="${a.email}" data-password="${a.password}" aria-label="Fill demo account ${a.name}">
+        <span class="demo-avatar" style="background:${palette[i%palette.length]}">${a.name.charAt(0)}</span>
+        <span><b>${a.name}</b><small>${a.email} · ${a.type}</small></span>
+        <span class="demo-fill">Use →</span>
+      </button>`).join("");
+
+    const emailEl = document.getElementById("loginEmail");
+    const passEl = document.getElementById("loginPassword");
+    const rememberEl = document.getElementById("rememberMe");
+    const errorBox = document.getElementById("authError");
+    const errorText = document.getElementById("authErrorText");
+    const submitBtn = document.getElementById("loginSubmit");
+    const submitLabel = submitBtn.querySelector(".auth-submit-label");
+
+    function showError(msg){
+      errorText.textContent = msg;
+      errorBox.classList.remove("visible");
+      void errorBox.offsetWidth; // restart shake animation
+      errorBox.classList.add("visible");
+      passEl.setAttribute("aria-invalid", "true");
+    }
+    function clearError(){
+      errorBox.classList.remove("visible");
+      passEl.removeAttribute("aria-invalid");
+    }
+    [emailEl, passEl].forEach(el => el.addEventListener("input", clearError));
+
+    chipsHost.addEventListener("click", e => {
+      const chip = e.target.closest(".demo-chip");
+      if (!chip) return;
+      emailEl.value = chip.dataset.email;
+      passEl.value = chip.dataset.password;
+      clearError();
+      submitBtn.focus();
+    });
+
+    // Password visibility toggle
+    const toggle = document.getElementById("togglePassword");
+    toggle.addEventListener("click", () => {
+      const showing = passEl.type === "text";
+      passEl.type = showing ? "password" : "text";
+      toggle.setAttribute("aria-pressed", String(!showing));
+      toggle.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      passEl.focus();
+    });
+
+    // Submit with simulated latency + inline validation
+    document.getElementById("loginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      clearError();
+      const email = emailEl.value.trim(), password = passEl.value;
+      if (!email || !emailEl.checkValidity()) { showError("Enter a valid email address."); emailEl.focus(); return; }
+      if (password.length < 6) { showError("Password must be at least 6 characters."); passEl.focus(); return; }
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span class="auth-submit-label">Checking your InfyLink ID…</span>';
+      setTimeout(() => {
+        const result = auth.signIn(email, password, rememberEl.checked);
+        if (!result.ok) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<span class="auth-submit-label">Sign in to InfyLink</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+          showError(result.error);
+          return;
+        }
+        submitBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span class="auth-submit-label">Welcome, ' + result.session.name.split(" ")[0] + '</span>';
+        setTimeout(() => { window.location.href = auth.safeNext(); }, 350);
+      }, 750);
+    });
+
+    // Forgot password modal (simulated)
+    const forgotModal = document.getElementById("forgotModal");
+    const forgotForm = document.getElementById("forgotForm");
+    const forgotEmail = document.getElementById("forgotEmail");
+    const forgotSuccess = document.getElementById("forgotSuccess");
+    const openForgot = () => { forgotModal.classList.add("open"); forgotModal.setAttribute("aria-hidden","false"); forgotEmail.focus(); };
+    const closeForgot = () => { forgotModal.classList.remove("open"); forgotModal.setAttribute("aria-hidden","true"); document.getElementById("forgotPasswordBtn").focus(); };
+    document.getElementById("forgotPasswordBtn").addEventListener("click", openForgot);
+    document.getElementById("forgotCancel").addEventListener("click", closeForgot);
+    forgotModal.addEventListener("click", e => { if (e.target === forgotModal) closeForgot(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && forgotModal.classList.contains("open")) closeForgot(); });
+    forgotForm.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!forgotEmail.value.trim() || !forgotEmail.checkValidity()) { forgotEmail.focus(); return; }
+      forgotSuccess.style.display = "flex";
+      document.getElementById("forgotSubmit").textContent = "Link sent (simulated)";
+    });
+  </script>
+</body>
+</html>
