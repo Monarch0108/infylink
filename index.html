@@ -15,15 +15,15 @@
         <span><b>InfyLink</b><small>ONE LINK. ENDLESS OPPORTUNITIES.</small></span>
       </a>
       <div class="nav-label">WORKSPACE</div>
-      <nav id="mainNav">
-        <button class="nav-item active" data-page="home"><span>⌂</span> Overview</button>
+      <nav id="mainNav" aria-label="Workspace">
+        <button class="nav-item active" data-page="home" aria-current="page"><span>⌂</span> Overview</button>
         <button class="nav-item" data-page="discover"><span>⌕</span> Discover</button>
         <button class="nav-item" data-page="connections"><span>⇄</span> Connections <i id="connectionBadge">0</i></button>
         <button class="nav-item" data-page="messages"><span>▤</span> Messages</button>
         <button class="nav-item" data-page="saved"><span>☆</span> Saved</button>
       </nav>
       <div class="nav-label">CREATE & MANAGE</div>
-      <nav>
+      <nav aria-label="Create and manage">
         <button class="nav-item" data-page="post"><span>＋</span> Create a listing</button>
         <button class="nav-item" data-page="profile"><span>◉</span> My profile</button>
       </nav>
@@ -35,12 +35,12 @@
 
     <main class="main-area">
       <header class="topbar">
-        <button class="mobile-menu" id="menuBtn">☰</button>
+        <button class="mobile-menu" id="menuBtn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div class="crumb" id="breadcrumb">Overview <span>/</span> Your workspace</div>
         <div class="top-actions">
-          <label class="top-search"><span>⌕</span><input id="globalSearch" placeholder="Search people, services, businesses..." /><kbd>↵</kbd></label>
-          <button class="icon-button" data-page="messages" title="Messages">▤<i class="notification-dot"></i></button>
-          <button class="top-avatar" data-page="profile" id="topAvatar">H</button>
+          <label class="top-search"><span aria-hidden="true">⌕</span><input id="globalSearch" aria-label="Search InfyLink" placeholder="Search people, services, businesses..." /><kbd aria-hidden="true">↵</kbd></label>
+          <button class="icon-button" data-page="messages" aria-label="Open messages" title="Messages">▤</button>
+          <button class="top-avatar" data-page="profile" id="topAvatar" aria-label="Open your profile" title="Your profile">H</button>
         </div>
       </header>
       <div class="content" id="content"></div>
@@ -49,12 +49,12 @@
   </div>
 
   <div class="modal-backdrop hidden" id="modalBackdrop">
-    <section class="modal" role="dialog" aria-modal="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
       <button class="modal-close" id="modalClose">×</button>
       <div id="modalContent"></div>
     </section>
   </div>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>
