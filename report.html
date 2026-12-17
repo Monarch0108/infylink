@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="InfyLink project report — problem statement, existing vs proposed system, modules, database design, tech stack and future scope." />
+  <title>Project Report · InfyLink</title>
+  <script src="js/auth.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-page="report">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation"></aside>
+    <main class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <div class="content">
+        <div class="eyebrow">PROJECT REPORT</div><h1 class="page-title">InfyLink — Project Report</h1><p class="subtitle">Problem-first ecosystem for work-based trust · HTML, CSS, JavaScript prototype with browser localStorage · SDG 8 (primary), SDG 17 (supporting).</p>
+        <nav class="report-toc" aria-label="Report sections">
+          <a href="#abstract">1 · Abstract</a><a href="#problem">2 · Problem Statement</a><a href="#existing">3 · Existing vs Proposed</a><a href="#objectives">4 · Objectives</a><a href="#modules">5 · Modules</a><a href="#database">6 · Database Design</a><a href="#scoring">7 · Impact Score &amp; Badges</a><a href="#tech">8 · Technology Used</a><a href="#scope">9 · Scope &amp; Future Work</a><a href="#conclusion">10 · Conclusion</a>
+        </nav>
+
+        <article class="report">
+          <h2 id="abstract">1 · Abstract</h2>
+          <p>InfyLink is a web-based ecosystem built around <strong>problems rather than profiles</strong>. Any member can post a problem — a business need, an NGO campaign, a gig, an internship or a community challenge. Solvers, mentors, sponsors and donors come together to resolve it. Each completed problem becomes verified proof of work on the solver's profile, replacing self-claimed credentials with outcome-based trust.</p>
+
+          <h2 id="problem">2 · Problem Statement</h2>
+          <p>Many people have skills, time or resources that go unused, while others nearby have real problems that go unsolved. Students lack verified project experience; small businesses and individuals cannot find affordable, trustworthy help; NGOs struggle to find skilled volunteers and to show donors where money goes; mentors and donors have no clear way to see the impact of their effort.</p>
+          <p>Existing platforms each cover only one need — LinkedIn (networking), Fiverr (paid services), GoFundMe (donations). None connects all stakeholders around a single real problem. As a result, talent stays idle, needs stay unmet, profiles rely on self-claims, and donations lack visibility into outcomes.</p>
+
+          <h2 id="existing">3 · Existing vs Proposed System</h2>
+          <table>
+            <thead><tr><th>Aspect</th><th>Existing systems</th><th>InfyLink (proposed)</th></tr></thead>
+            <tbody>
+              <tr><td>Core model</td><td>Profile-first marketplace or feed</td><td><strong>Problem-first</strong> — every stakeholder meets at one real problem</td></tr>
+              <tr><td>Trust</td><td>Self-claimed skills, reviews of strangers</td><td><strong>Verified proof of work</strong> — poster rates delivered outcomes; DigiLocker/institution/GST/12A checks</td></tr>
+              <tr><td>Networking</td><td>Separate from work (LinkedIn)</td><td>Connections grow out of solved problems</td></tr>
+              <tr><td>Paid help</td><td>Race-to-the-bottom gig platforms</td><td>Reviewed, budgeted gigs for local businesses with verified delivery</td></tr>
+              <tr><td>Donations</td><td>General causes, weak outcome visibility</td><td><strong>Problem-level sponsorship</strong> — goal, progress bar, donor wall and outcome ledger</td></tr>
+              <tr><td>Mentoring</td><td>Generic advice, untracked</td><td>Mentor Trust levels (Bronze/Silver/Gold) earned through rated sessions</td></tr>
+              <tr><td>Motivation</td><td>Likes and vanity metrics</td><td>Streaks, badges and a transparent Impact Score</td></tr>
+              <tr><td>Verification</td><td>Usually absent or manual</td><td>Simulated DigiLocker, institution, GST/Udyam, 12A/80G/Darpan flows</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Platform comparison</h3>
+          <table>
+            <thead><tr><th>Platform</th><th>Networking</th><th>Marketplace</th><th>Donations</th><th>Verified proof of work</th><th>Mentoring</th></tr></thead>
+            <tbody>
+              <tr><td>LinkedIn</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>Limited</td></tr>
+              <tr><td>Fiverr</td><td>No</td><td>Yes</td><td>No</td><td>Limited</td><td>No</td></tr>
+              <tr><td>GoFundMe</td><td>No</td><td>No</td><td>Yes</td><td>No</td><td>No</td></tr>
+              <tr><th>InfyLink</th><th>Yes</th><th>Yes</th><th>Yes</th><th>Yes</th><th>Yes</th></tr>
+            </tbody>
+          </table>
+
+          <h2 id="objectives">4 · Objectives</h2>
+          <ul>
+            <li>Provide one open platform for students, professionals, businesses, customers, NGOs, mentors and donors.</li>
+            <li>Build trust through work-based, verified profiles instead of self-claims.</li>
+            <li>Make help affordable and reviewed for individuals, small businesses and NGOs.</li>
+            <li>Make sponsorship and donations transparent at the problem level.</li>
+            <li>Encourage regular participation through streaks, badges and a public Impact Score.</li>
+          </ul>
+
+          <h2 id="modules">5 · Modules</h2>
+          <h3>5.1 Flexible profiles &amp; roles</h3>
+          <p>Seven profile types — Student, Employee, Freelancer, Business owner, Retired professional, Homemaker, NGO representative — each with credentials, skills, roles (solver, poster, mentor, donor) and one account that can hold several roles at once.</p>
+          <h3>5.2 Verification &amp; trust</h3>
+          <p>DigiLocker (simulated), institution/employer check, GST/Udyam for businesses, 12A/80G or Darpan for NGOs, plus phone OTP and email verification. Unverified items are shown as “pending”, never as claimed fact.</p>
+          <h3>5.3 Badge system</h3>
+          <p>Streak badges (Week Warrior, Month of Momentum, Century Club), Mentor Trust (Bronze 70+, Silver 85+, Gold 95+), solver badges (First Proof of Work, Five-Solve Finisher, Team Player), impact badges (Community Hero, SDG Champion), donor badges (First ₹100, Heart of Gold) and organisation badges (Verified Business, Verified NGO).</p>
+          <h3>5.4 Problem board</h3>
+          <p>Filterable board by skill, city, type (Problem / Gig / Internship / Campaign) and status; apply, accept, in-progress and mark-solved with poster rating.</p>
+          <h3>5.5 Problem-level sponsorship</h3>
+          <p>Funding goal with live progress bar, quick-amount chips, donor wall and a solved ledger — donors always see the outcome they funded.</p>
+          <h3>5.6 Mentor booking</h3>
+          <p>Time-slot booking with Mentor Trust levels, session ratings, topic capture and cancellation. Trust is computed from sessions, ratings and verified outcomes.</p>
+          <h3>5.7 Transparency dashboard</h3>
+          <p>Total funds raised at problem level, problems solved, verified organisations (with document type), donor wall and per-problem funding bars.</p>
+          <h3>5.8 Leaderboard &amp; Impact Score</h3>
+          <p>Combines problems solved, streak, ratings, donations and mentoring into one visible score — computed live in this demo.</p>
+          <h3>5.9 Registration &amp; onboarding</h3>
+          <p>Three-step wizard (profile type <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg> details with simulated OTP <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg> verification) ending in a working workspace.</p>
+          <h3>5.10 Networking &amp; messaging</h3>
+          <p>Connections, saved problems, demo messaging between connections — the coordination layer that turns problems into delivered outcomes.</p>
+
+          <h2 id="database">6 · Database Design</h2>
+          <p>The prototype persists to <code>localStorage</code> (key <code>infylink_demo_v2</code>). The relational design it mirrors:</p>
+          <pre class="schema">users            (id PK, name, profile_type, headline, email, phone, city,
+                  institution, bio, streak, joined_at)
+user_roles       (user_id FK, role)            -- solver | poster | mentor | donor | ngo | business
+skills           (id PK, name)
+user_skills      (user_id FK, skill_id FK)
+verifications    (id PK, user_id FK, kind,     -- digilocker|institution|gst|uyam|ngo_12a|email|phone
+                  reference, status, verified_at)
+problems         (id PK, posted_by FK→users, type,           -- problem|gig|internship|campaign
+                  title, description, org_name, org_type,    -- individual|business|ngo|institution
+                  org_verified, city, budget, funding_goal, raised,
+                  deadline, status,               -- open|in_progress|solved
+                  sdg_tags, impact, created_at)
+problem_skills   (problem_id FK, skill_id FK)
+applications     (id PK, problem_id FK, solver_id FK→users,
+                  team_name, note, status,       -- pending|accepted|rejected
+                  created_at)
+mentorships      (id PK, problem_id FK, mentor_id FK→users, scope)
+bookings         (id PK, mentor_id FK, mentee_id FK, slot_at, topic, rate, status)
+donations        (id PK, problem_id FK, donor_id FK, amount, created_at)
+portfolio_items  (id PK, user_id FK, problem_id FK, title,
+                  outcome, rating, verified, completed_at)
+ratings          (id PK, problem_id FK, rater_id FK, ratee_id FK, score, note)
+badges           (id PK, code, name, criteria)
+user_badges      (user_id FK, badge_id FK, earned_at)
+messages         (id PK, sender_id FK, recipient_id FK, body, created_at)
+connections      (id PK, requester_id FK, recipient_id FK, status, note)</pre>
+          <h3>Key relationships</h3>
+          <ul>
+            <li><code>applications.problem_id → problems.id</code> — many solvers apply; exactly one is accepted (poster decision, enforced at the app layer and by a partial unique index in production).</li>
+            <li><code>donations.problem_id → problems.id</code> — every rupee is scoped to one problem; aggregates power the transparency dashboard.</li>
+            <li><code>portfolio_items.problem_id → problems.id</code> — a portfolio entry exists <em>only</em> for a solved problem; this is what makes it proof of work.</li>
+            <li><code>user_badges</code> — derived from activity events; recomputed on each verified outcome.</li>
+          </ul>
+
+          <h2 id="scoring">7 · Impact Score &amp; Badges</h2>
+          <p><code>Impact = solved×120 + streak×8 + rating×15 + donations÷₹100 + mentoring×25 + badges×10</code></p>
+          <ul>
+            <li><strong>Mentor Trust</strong> — Bronze ≥70 · Silver ≥85 · Gold ≥95, computed from sessions delivered, average session rating and verified mentee outcomes.</li>
+            <li><strong>Streak badges</strong> — Week Warrior (7d), Month of Momentum (30d), Century Club (100d).</li>
+            <li><strong>Solver badges</strong> — First Proof of Work (1 verified solve), Five-Solve Finisher (5), Team Player (team delivery).</li>
+            <li><strong>Impact badges</strong> — Community Hero (NGO outcome), SDG Champion (3 SDG-mapped outcomes).</li>
+            <li><strong>Donor badges</strong> — First ₹100, Heart of Gold (₹10,000+ given).</li>
+          </ul>
+
+          <h2 id="tech">8 · Technology Used</h2>
+          <p>HTML, CSS and JavaScript with browser <code>localStorage</code> for persistence in the prototype — no backend or build step. Styling is a custom Stripe-inspired light design system (ink navy, confident purple, soft shadows, tabular numerals). Production path: Node.js + Express, PostgreSQL/MongoDB, real DigiLocker and registry APIs, payment escrow, WebSocket chat, an admin approval panel.</p>
+
+          <h2 id="scope">9 · Scope &amp; Future Work</h2>
+          <p><strong>Included now:</strong> role-based registration, profiles with credentials and badges, problem board with apply/accept/mark-solved, problem-level sponsorship, mentor booking, transparency dashboard, leaderboard and Impact Score.</p>
+          <p><strong>Future scope:</strong> real DigiLocker integration, secure payments with escrow, in-app chat, admin approval panel, multi-language support, mobile app, production database with row-level security, notification service, and public API.</p>
+
+          <h2 id="conclusion">10 · Conclusion</h2>
+          <p>InfyLink turns scattered talent, needs and donations into a connected system. By building everything around real problems and verified outcomes, it offers a more trustworthy and transparent way for people and organisations to help each other — and a credible, portable record of skill for those who do the work.</p>
+        </article>
+      </div>
+      <footer class="footer">© 2026 InfyLink <span>•</span> Post. Solve. Verify.</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/shell.js?v=3"></script>
+<!--REPORT_ICONS-->
+<script>
+(function(){
+  const names = ["sparkles", "flag", "chart", "target", "network", "database", "flame", "briefcase", "arrowRight", "checkCircle"];
+  document.querySelectorAll('.report h2').forEach((h,i)=>{
+    const ic = window.ILIcon ? window.ILIcon(names[i] || 'check', 'report-h2-icon') : '';
+    h.innerHTML = '<span class="report-h2">' + ic + '<span>' + h.innerHTML + '</span></span>';
+  });
+  document.querySelectorAll('.report-toc a').forEach(a=>{
+    a.innerHTML = a.textContent.trim() + (window.ILIcon ? ' ' + window.ILIcon('arrowRight') : '');
+  });
+})();
+</script>
+</body>
+</html>

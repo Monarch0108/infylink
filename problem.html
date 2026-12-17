@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Problem detail on InfyLink — apply, sponsor, book a mentor, or mark the outcome solved." />
+  <title>Problem · InfyLink</title>
+  <script src="js/auth.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-page="problem">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation"></aside>
+    <main class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <div class="content" id="content">
+        <a class="link-button" href="problems.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg> Back to Problem Board</a>
+        <div id="problemRoot" style="margin-top:14px"></div>
+      </div>
+      <footer class="footer">© 2026 InfyLink <span>•</span> Post. Solve. Verify.</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/shell.js?v=3"></script>
+  <script>
+    const S = window.ILStore, IL = window.IL, db = S.db, u = db.user;
+    const esc = IL.esc;
+    const id = Number(new URLSearchParams(location.search).get("id"));
+    const p = db.problems.find(x=>x.id===id);
+    const root = document.getElementById("problemRoot");
+
+    if (!p) {
+      root.innerHTML = '<div class="empty"><strong>Problem not found</strong>It may have been removed. <a class="link-button" href="problems.html">Browse the board <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>';
+    } else {
+      const isOwner = p.postedBy === u.name || p.postedBy === u.email;
+      const applied = db.applications.some(a=>a.problemId===p.id && a.name===u.name);
+      const pct = p.fundingGoal ? Math.min(100, Math.round(p.raised/p.fundingGoal*100)) : 0;
+      const statusPill = p.status==="solved" ? `<span class="pill green">${ILIcon('check')} Solved</span>` : p.status==="in-progress" ? `<span class="pill blue">In progress</span>` : `<span class="pill">Open</span>`;
+      const relatedMentors = db.mentors.slice(0,2);
+
+      root.innerHTML = `
+      <div class="two-col" style="grid-template-columns:1.6fr 1fr;align-items:start">
+        <div>
+          <div class="panel">
+            <div class="card-top" style="margin-bottom:10px"><span class="pill ${p.type==="Internship"?"blue":p.type==="Campaign"?"magenta":p.type==="Problem"?"purple":""}">${esc(p.type)}</span>${statusPill}<span class="muted card-date">Posted ${esc(p.posted)}</span></div>
+            <h1 class="page-title" style="font-size:24px">${esc(p.title)}</h1>
+            <p class="muted" style="font-size:12px;margin:6px 0 0"><b style="color:#0d253d">${esc(p.org)}</b> ${p.verified?`<span class="verified-org">${ILIcon("shield")} verified ${esc(p.orgType||"org")}</span>`:'<span class="muted">· '+esc(p.orgType||"Individual")+' (unverified)</span>'} · <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.4a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/></svg> ${esc(p.city)}</p>
+            <p class="profile-bio" style="margin:16px 0">${esc(p.description)}</p>
+            ${p.deliverables ? `<h3 style="margin:0 0 8px">Deliverables</h3><ul class="profile-bio" style="margin:0 0 12px;padding-left:18px">${p.deliverables.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>` : ""}
+            <div class="tag-row">${p.skills.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}${(p.sdg||[]).map(s=>`<span class="sdg">${esc(s)}</span>`).join("")}</div>
+            ${p.impact ? `<div class="notice" style="margin-top:14px">Expected impact: ${esc(p.impact)}</div>` : ""}
+          </div>
+
+          ${p.fundingGoal ? `
+          <div class="sponsor-box">
+            <div class="split-head"><div><h3 style="margin:0;display:flex;align-items:center;gap:8px">${ILIcon("heartFill")} Sponsor this problem</h3><p class="panel-sub" style="margin:4px 0 0">Problem-level funding — you see the outcome, not just the cause.</p></div><span class="pill green">${pct>=100?"Fully funded ✓":pct+"% funded"}</span></div>
+            <div class="funding" style="margin-top:12px"><div class="funding-top"><span><b>${S.inr(p.raised)}</b> raised of ${S.inr(p.fundingGoal)}</span><span>${pct}%</span></div><div class="funding-bar"><div class="funding-fill ${pct>=100?"full":""}" style="width:${pct}%"></div></div><div class="funding-note">${db.donations.filter(d=>d.problemId===p.id).length} sponsors so far · 100% goes to this problem</div></div>
+            ${pct<100 ? `
+            <div class="quick-amounts" id="quickAmounts">${[100,250,500,1000,2500].map(a=>`<button class="amount-chip" data-amount="${a}">${S.inr(a)}</button>`).join("")}</div>
+            <form id="sponsorForm" class="chat-compose"><label class="sr-only" for="sponsorAmount">Custom amount</label><input class="field" id="sponsorAmount" name="amount" type="number" min="50" step="50" placeholder="Custom amount (min ₹50)" required /><button class="btn btn-primary">Sponsor ₹</button></form>
+            <p class="prototype-note">Simulated payment — no real money moves. Sponsorships are recorded in this browser and shown on the Transparency page.</p>` : `<p class="prototype-note" style="margin-top:12px">This problem is fully funded. Sponsorship is closed — follow its outcome on the Transparency page.</p>`}
+          </div>` : ""}
+
+          ${p.status==="solved" ? `
+          <div class="panel" style="margin-top:16px;border-color:#ccebdc">
+            <h3 style="color:#14744f;display:flex;align-items:center;gap:8px">${ILIcon("checkCircle")} Solved &amp; verified outcome</h3>
+            <p class="panel-sub">${esc(p.solver||"A verified solver")} completed this ${esc(p.type.toLowerCase())}${p.rating?` · rated ${p.rating}/5 by the poster`:""}.</p>
+            <p class="muted" style="font-size:11px">The outcome is attached to the solver's verified portfolio and counts toward their Impact Score.</p>
+          </div>` : isOwner ? `
+          <div class="panel" style="margin-top:16px">
+            <div class="split-head"><div><h3>Applications (${db.applications.filter(a=>a.problemId===p.id).length})</h3><p class="panel-sub">You posted this problem. Select one solver or team.</p></div>${p.status==="in-progress"?'<button class="btn btn-primary" id="markSolvedBtn">Mark as solved &amp; rate</button>':""}</div>
+            <div id="applicationList">${db.applications.filter(a=>a.problemId===p.id).map(a=>`
+              <div class="application-row" data-app="${a.id}">
+                <div class="person-avatar">${esc(a.name.charAt(0))}</div>
+                <div class="person-info"><b>${esc(a.name)}</b><small>${esc(a.role)} · applied ${esc(a.date)}</small><small style="display:block;margin-top:3px;color:#53647b">"${esc(a.note)}"</small></div>
+                ${a.status==="accepted" ? `<span class="status" style="display:inline-flex;align-items:center;gap:5px">${ILIcon('check')} Accepted</span>` : `<button class="btn btn-secondary btn-sm" data-accept="${a.id}">Accept</button>`}
+              </div>`).join("") || '<p class="muted" style="font-size:11px">No applications yet.</p>'}</div>
+          </div>` : `
+          <div class="panel" style="margin-top:16px">
+            <h3>Apply to solve this</h3>
+            <p class="panel-sub">Tell ${esc(p.org)} why you're the right fit. If selected, the outcome lands on your verified portfolio.</p>
+            ${applied
+              ? `<div class="notice" style="margin:0;display:flex;align-items:center;gap:8px">${ILIcon('clock')} Your application is pending review by the poster.</div>`
+              : `<form id="applyForm"><div class="form-group"><label for="applyNote">Your pitch (why you / your team)</label><textarea class="textarea" id="applyNote" name="note" required maxlength="400" placeholder="Relevant experience, links to past work, availability..."></textarea></div><div class="form-actions"><button class="btn btn-primary">Submit application</button></div></form>`}
+          </div>`}
+        </div>
+
+        <div style="display:grid;gap:16px">
+          <div class="panel">
+            <h3>Problem details</h3>
+            <div class="donor-row"><span style="display:inline-flex;align-items:center;gap:6px">${ILIcon("flag")}Type</span><b>${esc(p.type)}</b></div>
+            <div class="donor-row"><span>Budget / arrangement</span><b>₹ ${esc(p.budget)}</b></div>
+            <div class="donor-row"><span style="display:inline-flex;align-items:center;gap:6px">${ILIcon("calendar")}Deadline</span><b>${esc(p.deadline)}</b></div>
+            <div class="donor-row"><span style="display:inline-flex;align-items:center;gap:6px">${ILIcon("users")}Applicants</span><b>${p.applicants||0}</b></div>
+            <div class="donor-row"><span>Status</span><b>${esc(p.status)}</b></div>
+            <div style="margin-top:12px"><button class="btn btn-ghost btn-sm" id="detailSaveBtn" aria-pressed="${db.saved.includes(p.id)}">${ILIcon(db.saved.includes(p.id)?"bookmarkFill":"bookmark")} ${db.saved.includes(p.id)?"Saved":"Save for later"}</button></div>
+          </div>
+          <div class="panel">
+            <h3>Need a mentor on this?</h3><p class="panel-sub">Book a trust-rated mentor for this problem.</p>
+            ${relatedMentors.map(m=>`<div class="connection-row"><div class="person-avatar" style="background:linear-gradient(135deg,#fff3c4,#f0c95a);color:#6b4a00">${esc(m.name.charAt(0))}</div><div class="person-info"><b>${esc(m.name)}</b><small>${esc(m.domains[0])} · <span class="trust ${m.trust.toLowerCase()}" style="vertical-align:1px">${m.trust}</span></small></div><a class="btn btn-secondary btn-sm" href="mentors.html">Book</a></div>`).join("")}
+          </div>
+          <div class="panel">
+            <h3>Flow</h3><p class="panel-sub">How this problem moves to verified proof.</p>
+            <div class="timeline">
+              <div class="timeline-item"><span class="timeline-dot"></span><span><b>1 · Posted</b><br>Visible on the board to verified solvers.</span></div>
+              <div class="timeline-item"><span class="timeline-dot"></span><span><b>2 · Selected</b><br>Poster accepts one solver or team; mentor attaches if needed.</span></div>
+              <div class="timeline-item"><span class="timeline-dot"></span><span><b>3 · Delivered</b><br>Work completes; sponsor funds released at problem level.</span></div>
+              <div class="timeline-item"><span class="timeline-dot"></span><span><b>4 · Verified</b><br>Poster rates the work; portfolio and Impact Score update.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+      // Sponsor flow
+      document.querySelectorAll("#quickAmounts [data-amount]").forEach(b=>b.addEventListener("click",()=>{const f=document.getElementById("sponsorAmount");f.value=b.dataset.amount;f.focus();}));
+      const sponsorForm=document.getElementById("sponsorForm");
+      if (sponsorForm) sponsorForm.addEventListener("submit",e=>{
+        e.preventDefault();
+        const amt=Math.round(Number(new FormData(sponsorForm).get("amount")));
+        if(!amt||amt<50){IL.toast("Minimum sponsorship is ₹50");return}
+        p.raised=(p.raised||0)+amt;
+        db.donations.unshift({id:"d"+Date.now(), problemId:p.id, problem:p.title, donor:u.name.split(" ")[0]+" W.", amount:amt, date:new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})});
+        u.donated=(u.donated||0)+amt;
+        if(!u.badges.includes("first-donor")) u.badges.push("first-donor");
+        S.saveDB();
+        IL.toast(`Thank you! ${S.inr(amt)} recorded for this problem`);
+        location.reload();
+      });
+
+      // Apply flow
+      const applyForm=document.getElementById("applyForm");
+      if (applyForm) applyForm.addEventListener("submit",e=>{
+        e.preventDefault();
+        const note=new FormData(applyForm).get("note").trim();
+        if(!note) return;
+        db.applications.push({id:"a"+Date.now(), problemId:p.id, name:u.name, role:u.headline||"Solver", note, status:"pending", date:"Just now"});
+        p.applicants=(p.applicants||0)+1;
+        S.saveDB();
+        IL.toast("Application sent to "+p.org);
+        location.reload();
+      });
+
+      // Accept flow (owner)
+      document.querySelectorAll("[data-accept]").forEach(b=>b.addEventListener("click",()=>{
+        const app=db.applications.find(a=>a.id===b.dataset.accept);
+        if(!app) return;
+        db.applications.filter(a=>a.problemId===p.id).forEach(a=>a.status = a.id===app.id ? "accepted" : "rejected");
+        p.status="in-progress"; p.solver=app.name;
+        S.saveDB();
+        IL.toast(app.name.split(" ")[0]+" accepted — work is now in progress");
+        location.reload();
+      }));
+
+      // Mark solved flow (owner)
+      const markSolvedBtn=document.getElementById("markSolvedBtn");
+      if (markSolvedBtn) markSolvedBtn.addEventListener("click",()=>{
+        IL.showModal(`<div class="eyebrow">OUTCOME</div><h2 class="page-title" style="font-size:21px">Mark as solved &amp; rate the work</h2><p class="muted" style="font-size:11px;margin:6px 0 14px">The solver's portfolio is updated with this verified outcome.</p>
+          <form id="rateForm" class="form-grid">
+            <div class="form-group full"><label for="rating">Rating</label><select class="select" id="rating" name="rating">${[5,4.5,4,3.5,3].map(r=>`<option value="${r}">${"★".repeat(Math.floor(r))}${r%1?"½":""} ${r}/5</option>`).join("")}</select></div>
+            <div class="form-group full"><label for="outcomeNote">Outcome summary</label><textarea class="textarea" id="outcomeNote" name="note" required maxlength="300" placeholder="What was delivered, and how it helped..."></textarea></div>
+            <div class="form-group full"><button class="btn btn-primary">Verify &amp; close problem</button></div>
+          </form>`);
+        document.getElementById("rateForm").addEventListener("submit",e=>{
+          e.preventDefault();
+          const f=new FormData(e.target);
+          p.status="solved"; p.rating=Number(f.get("rating"));
+          const existing=db.user.portfolio.find(x=>x.title===p.title);
+          if(existing){existing.verified=true;existing.rating=p.rating;}
+          S.saveDB();
+          IL.closeModal();
+          IL.toast("Problem verified and closed — the portfolio has been updated");
+          location.reload();
+        });
+      });
+
+      // Save toggle
+      const detailSaveBtn=document.getElementById("detailSaveBtn");
+      if (detailSaveBtn) detailSaveBtn.addEventListener("click",()=>{
+        db.saved=db.saved.includes(p.id)?db.saved.filter(x=>x!==p.id):[...db.saved,p.id];
+        S.saveDB();
+        const saved=db.saved.includes(p.id);
+        detailSaveBtn.innerHTML=`${ILIcon(saved?"bookmarkFill":"bookmark")} ${saved?"Saved":"Save for later"}`;
+        detailSaveBtn.setAttribute("aria-pressed",String(saved));
+        IL.toast(saved?"Added to saved":"Removed from saved");
+      });
+    }
+  </script>
+</body>
+</html>

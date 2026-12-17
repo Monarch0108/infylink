@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Post a problem, gig, internship or campaign on InfyLink — verified solvers apply, mentors guide, sponsors fund." />
+  <title>Post a Problem · InfyLink</title>
+  <script src="js/auth.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-page="post-problem">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation"></aside>
+    <main class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <div class="content" id="content">
+        <div class="eyebrow">CREATE</div><h1 class="page-title">Post a problem.</h1><p class="subtitle">Describe the real outcome you need. Verified solvers apply; if it needs funding, add a goal and sponsors can back it at the problem level.</p>
+        <div class="panel" style="max-width:860px;margin-top:22px">
+          <form id="problemForm"><div class="form-grid">
+            <div class="form-group"><label for="f-type">Type *</label><select class="select" id="f-type" name="type" required><option>Problem</option><option>Gig</option><option>Internship</option><option>Campaign</option></select></div>
+            <div class="form-group"><label for="f-orgtype">Posted by *</label><select class="select" id="f-orgtype" name="orgType" required><option>Individual</option><option>Business</option><option>NGO</option><option>Institution</option></select></div>
+            <div class="form-group full"><label for="f-title">Problem title *</label><input class="field" id="f-title" name="title" required maxlength="90" placeholder="e.g. Need a volunteer-run library catalogue system"/></div>
+            <div class="form-group"><label for="f-org">Your name / organisation *</label><input class="field" id="f-org" name="org" required maxlength="70" placeholder="e.g. Asha Deep NGO"/></div>
+            <div class="form-group"><label for="f-city">City</label><input class="field" id="f-city" name="city" maxlength="40" placeholder="Pimpri-Chinchwad"/></div>
+            <div class="form-group"><label for="f-budget">Budget / arrangement</label><input class="field" id="f-budget" name="budget" maxlength="40" placeholder="Volunteer, ₹5,000, or stipend"/></div>
+            <div class="form-group"><label for="f-goal">Funding goal (optional)</label><input class="field" id="f-goal" name="goal" type="number" min="0" step="500" placeholder="₹ — leave empty if not fundraising"/></div>
+            <div class="form-group"><label for="f-deadline">Deadline</label><input class="field" id="f-deadline" name="deadline" type="date"/></div>
+            <div class="form-group full"><label for="f-desc">Describe the problem *</label><textarea class="textarea" id="f-desc" name="description" required maxlength="700" placeholder="What is broken, who it affects, and what a good outcome looks like. Include constraints (budget, language, location)."></textarea></div>
+            <div class="form-group full"><label for="f-deliver">Deliverables (one per line)</label><textarea class="textarea" id="f-deliver" name="deliverables" style="min-height:64px" placeholder="Working prototype&#10;Handover documentation&#10;One training session"></textarea></div>
+            <div class="form-group full"><label for="f-skills">Skills needed (comma separated) *</label><input class="field" id="f-skills" name="skills" required placeholder="e.g. Web Development, Excel, Field Survey"/></div>
+            <div class="form-group full"><label for="f-sdg">Related SDG (optional)</label><select class="select" id="f-sdg" name="sdg"><option value="">Not sure / none</option><option>SDG 2 · Zero Hunger</option><option>SDG 3 · Good Health</option><option>SDG 4 · Quality Education</option><option>SDG 5 · Gender Equality</option><option>SDG 7 · Clean Energy</option><option>SDG 8 · Decent Work</option><option>SDG 9 · Industry &amp; Innovation</option><option>SDG 10 · Reduced Inequalities</option><option>SDG 13 · Climate Action</option><option>SDG 17 · Partnerships</option></select></div>
+          </div><div class="form-actions"><button class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z"/></svg> Publish problem</button><button type="reset" class="btn btn-ghost">Clear form</button></div></form>
+          <div class="notice">Don't post passwords, sensitive personal data or unverified claims. NGO/business posts get a verification check before they appear as “verified”. Funding goals enable problem-level sponsorship.</div>
+        </div>
+      </div>
+      <footer class="footer">© 2026 InfyLink <span>•</span> Post. Solve. Verify.</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/shell.js?v=3"></script>
+  <script>
+    const S = window.ILStore, IL = window.IL, db = S.db, u = db.user;
+    document.getElementById("f-org").value = u.name;
+    document.getElementById("f-city").value = u.location;
+    document.getElementById("problemForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const goal = Number(f.get("goal")||0);
+      const newId = Date.now();
+      db.problems.unshift({
+        id: newId,
+        type: f.get("type"),
+        title: f.get("title").trim(),
+        org: f.get("org").trim(),
+        orgType: f.get("orgType"),
+        verified: false,
+        postedBy: u.name,
+        city: f.get("city").trim()||"Not specified",
+        skills: (f.get("skills")||"").split(",").map(s=>s.trim()).filter(Boolean),
+        budget: f.get("budget").trim()||"Discuss",
+        fundingGoal: goal, raised: 0,
+        deadline: f.get("deadline")||"Open-ended",
+        posted: "Just now", status: "open", applicants: 0,
+        sdg: f.get("sdg") ? [f.get("sdg").split(" · ")[0]] : [],
+        impact: "",
+        description: f.get("description").trim(),
+        deliverables: (f.get("deliverables")||"").split("\n").map(s=>s.trim()).filter(Boolean)
+      });
+      S.saveDB();
+      IL.toast("Your problem is live on the board");
+      location.href = "problem.html?id=" + newId;
+    });
+  </script>
+</body>
+</html>

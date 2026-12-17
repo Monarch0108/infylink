@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Your InfyLink network — connections, applications to solve problems, and requests sent." />
+  <title>Connections · InfyLink</title>
+  <script src="js/auth.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-page="connections">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation"></aside>
+    <main class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <div class="content" id="content">
+        <div class="eyebrow">YOUR NETWORK</div><h1 class="page-title">Connections</h1><p class="subtitle">People you've connected with, and problems you've applied to solve.</p>
+        <div class="two-col" style="grid-template-columns:1.45fr 1fr;align-items:start;margin-top:22px">
+          <div class="panel"><h3>Your connections (<span id="connCount"></span>)</h3><p class="panel-sub">People and organisations in your network.</p><div id="connectionList"></div></div>
+          <div class="panel"><h3>My applications (<span id="appCount"></span>)</h3><p class="panel-sub">Problems you applied to solve.</p><div id="applicationSummary"></div><div class="notice" style="margin-bottom:0">Applications are managed on each problem's page — the poster accepts one solver or team.</div></div>
+        </div>
+      </div>
+      <footer class="footer">© 2026 InfyLink <span>•</span> Post. Solve. Verify.</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/shell.js?v=3"></script>
+  <script>
+    const S = window.ILStore, IL = window.IL, db = S.db, u = db.user;
+    const esc = IL.esc;
+    document.getElementById("connCount").textContent = db.connections.length;
+    document.getElementById("connectionList").innerHTML = db.connections.map(c=>`<div class="connection-row"><div class="person-avatar">${esc(c.name.charAt(0))}</div><div class="person-info"><b>${esc(c.name)}</b><small>${esc(c.role||"InfyLink member")} · ${esc(c.status)}</small></div><a class="btn btn-secondary btn-sm" href="messages.html?with=${encodeURIComponent(c.name)}">${ILIcon("mail")} Message</a></div>`).join("") || '<div class="empty"><svg class="empty-icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2 5.8 17M12 7.2 18.2 17M7.2 19h9.6"/></svg><strong>No connections yet</strong>Browse the problem board and apply — connections grow from real work.</div>';
+    const mine = db.applications.filter(a=>a.name===u.name);
+    document.getElementById("appCount").textContent = mine.length;
+    document.getElementById("applicationSummary").innerHTML = mine.map(a=>{const p=db.problems.find(x=>x.id===a.problemId);const title=p?p.title:"Problem #"+a.problemId;const href=p?`problem.html?id=${p.id}`:"problems.html";return `<div class="connection-row"><div class="person-avatar">${esc((p?p.org:"P").charAt(0))}</div><div class="person-info"><b><a href="${href}" style="color:inherit;text-decoration:none">${esc(title)}</a></b><small>${esc(p?p.org:"")} · applied ${esc(a.date)}</small></div><span class="status" style="${a.status==="accepted"?"background:#e8f7f0;color:#14744f":""}">${esc(a.status)}</span></div>`}).join("") || '<p class="muted" style="font-size:11px">You haven’t applied to any problems yet. <a class="link-button" href="problems.html">Browse the board <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></p>';
+  </script>
+</body>
+</html>

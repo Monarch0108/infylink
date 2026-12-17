@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Your InfyLink workspace overview — problems solved, impact score, streak, badges and recommended problems." />
+  <title>Overview · InfyLink</title>
+  <script src="js/auth.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-page="overview">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation"></aside>
+    <main class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <div class="content" id="content">
+        <section class="hero"><div class="eyebrow">PROBLEM-FIRST WORKSPACE</div><h1>Find the problem<br><span style="color:#c2b7ff">only you can solve.</span></h1><p>Post a real problem, apply to solve one nearby, or back a campaign — every solved problem becomes verified proof of work on your profile.</p><a class="btn btn-primary" href="problems.html">Explore the Problem Board <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a> <a class="btn btn-ghost" href="post-problem.html">Post a problem</a></section>
+        <div class="stats" id="statRow"></div>
+        <div class="two-col" style="grid-template-columns:1.5fr 1fr;align-items:start">
+          <div>
+            <div class="section-head"><div><h2>Recommended problems</h2><p>Open briefs that match your skills.</p></div><a class="link-button" href="problems.html">View all <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+            <div style="display:grid;gap:13px" id="recommendedList"></div>
+          </div>
+          <div style="display:grid;gap:16px">
+            <div class="panel">
+              <h3>Your roles</h3><p class="panel-sub">One account — every hat you wear.</p>
+              <div class="tag-row" id="roleChips"></div>
+            </div>
+            <div class="panel">
+              <h3>Earned badges</h3><p class="panel-sub"><span id="badgeCount"></span> of <span id="badgeTotal"></span> unlocked.</p>
+              <div class="badge-grid" id="badgePreview" style="grid-template-columns:repeat(auto-fill,minmax(76px,1fr))"></div>
+              <a class="link-button" href="profile.html#badges" style="display:inline-block;margin-top:12px">View all badges <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+            </div>
+            <div class="panel">
+              <h3>Transparency snapshot</h3><p class="panel-sub">Where the money goes.</p>
+              <div id="transparencySnapshot"></div>
+              <a class="link-button" href="transparency.html" style="display:inline-block;margin-top:10px">Open transparency dashboard <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="notice">Demo environment: problems, donations and verification are sample data stored in this browser. You can apply, sponsor and post — changes persist locally only.</div>
+      </div>
+      <footer class="footer">© 2026 InfyLink <span>•</span> Post. Solve. Verify.</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/shell.js?v=3"></script>
+  <script>
+    const S = window.ILStore, IL = window.IL, db = S.db, u = db.user;
+    const score = S.impactScore(u);
+    document.getElementById("statRow").innerHTML = [
+      {top:"Problems solved", icon:"checkCircle", n:u.solvedCount, note:"Verified outcomes on your portfolio"},
+      {top:"Impact Score", icon:"target", n:score, note:"Solved + streak + rating + giving"},
+      {top:"Day streak", icon:"flame", n:u.streak, note:"Keep participating to grow it"},
+      {top:"Verified portfolio", icon:"shield", n:u.portfolio.filter(p=>p.verified).length, note:"Work-based proof others can trust"}
+    ].map(s=>`<div class="stat-card"><div class="stat-top">${s.top} <span class="stat-icon">${ILIcon(s.icon)}</span></div><div class="stat-number">${s.n}</div><div class="stat-note">${s.note}</div></div>`).join("");
+
+    const recommended = db.problems.filter(p=>p.status==="open" && p.postedBy!==u.name).slice(0,3);
+    document.getElementById("recommendedList").innerHTML = recommended.map(p=>IL.problemCard(p)).join("");
+
+    const roleMap = {solver:["Solver",""],poster:["Poster",""],mentor:["Mentor · Bronze","mentor"],donor:["Donor","ngo"],business:["Business","business"],ngo:["NGO","ngo"]};
+    document.getElementById("roleChips").innerHTML = u.roles.map(r=>{const[t,cls]=roleMap[r]||[r,""];return `<span class="role-chip ${cls}">${t}</span>`}).join("");
+
+    const catalog = S.BADGE_CATALOG, earned = catalog.filter(b=>u.badges.includes(b.id));
+    document.getElementById("badgeCount").textContent = earned.length;
+    document.getElementById("badgeTotal").textContent = catalog.length;
+    document.getElementById("badgePreview").innerHTML = earned.slice(0,8).map(b=>`<div class="badge-item earned" title="${IL.esc(b.name)} — ${IL.esc(b.desc)}"><div class="badge-icon">${ILIcon(b.icon)}</div><b>${IL.esc(b.name)}</b></div>`).join("");
+
+    const raised = db.problems.reduce((a,p)=>a+(p.raised||0),0);
+    const funded = db.problems.filter(p=>p.fundingGoal>0);
+    document.getElementById("transparencySnapshot").innerHTML = `<div class="donor-row"><span>Raised at problem level</span><b>${S.inr(raised)}</b></div><div class="donor-row"><span>Funded problems in board</span><b>${funded.length}</b></div><div class="donor-row"><span>You've sponsored</span><b>${S.inr(u.donated)}</b></div><div class="donor-row"><span>Verified organisations</span><b>${db.verifiedOrgs.length}</b></div>`;
+
+    const saveBtnHTML=(on)=>`${ILIcon(on?"bookmarkFill":"bookmark")} ${on?"Saved":"Save"}`;document.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{const id=Number(b.dataset.save);db.saved=db.saved.includes(id)?db.saved.filter(x=>x!==id):[...db.saved,id];S.saveDB();const on=db.saved.includes(id);b.innerHTML=saveBtnHTML(on);b.setAttribute("aria-pressed",String(on));IL.toast(on?"Added to saved":"Removed from saved");}));
+  </script>
+</body>
+</html>
