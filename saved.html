@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Problems you saved on InfyLink — revisit and apply when ready." />
+  <title>Saved · InfyLink</title>
+  <script src="js/auth.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-page="saved">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation"></aside>
+    <main class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <div class="content" id="content">
+        <div class="eyebrow">BOOKMARKS</div><h1 class="page-title">Saved problems</h1><p class="subtitle">Keep problems you may want to solve or sponsor later.</p>
+        <div class="listing-grid" id="savedGrid" style="margin-top:22px"></div>
+      </div>
+      <footer class="footer">© 2026 InfyLink <span>•</span> Post. Solve. Verify.</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/shell.js?v=3"></script>
+  <script>
+    const S = window.ILStore, IL = window.IL, db = S.db;
+    const grid = document.getElementById("savedGrid");
+    function render(){
+      const items = db.problems.filter(p=>db.saved.includes(p.id));
+      grid.innerHTML = items.map(p=>IL.problemCard(p)).join("") || '<div class="empty" style="grid-column:1/-1"><svg class="empty-icon" viewBox="0 0 24 24"><path d="M6.5 4h11v16l-5.5-3.8L6.5 20V4Z"/></svg><strong>Nothing saved yet</strong>Tap Save on any problem to keep it here.<div class="empty-actions"><a class="btn btn-primary" href="problems.html">Browse the board</a></div></div>';
+      grid.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{const id=Number(b.dataset.save);db.saved=db.saved.filter(x=>x!==id);S.saveDB();IL.toast("Removed from saved");render();}));
+    }
+    render();
+  </script>
+</body>
+</html>

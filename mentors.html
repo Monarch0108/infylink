@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Book trust-rated InfyLink mentors — Bronze, Silver or Gold — attached to real problems and work." />
+  <title>Mentors · InfyLink</title>
+  <script src="js/auth.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-page="mentors">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation"></aside>
+    <main class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <div class="content" id="content">
+        <div class="eyebrow">MENTORSHIP</div><h1 class="page-title">Book a mentor<br>who has done the work.</h1><p class="subtitle">Mentor Trust is earned, not claimed — it reflects sessions delivered, ratings and outcomes.</p>
+        <div class="tag-row" style="margin:16px 0 4px"><span class="trust bronze">Bronze · 70+</span><span class="trust silver">Silver · 85+</span><span class="trust gold">Gold · 95+</span><span class="muted" style="font-size:10px;align-self:center">Trust = f(sessions, avg rating, outcomes verified)</span></div>
+        <div class="listing-grid" id="mentorGrid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr));margin-top:16px"></div>
+        <div class="panel" style="margin-top:18px">
+          <h3>Your booked sessions</h3><p class="panel-sub">Simulated bookings — confirmations shown here, nothing is charged.</p>
+          <div id="bookingList"></div>
+        </div>
+      </div>
+      <footer class="footer">© 2026 InfyLink <span>•</span> Post. Solve. Verify.</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/shell.js?v=3"></script>
+  <script>
+    const S = window.ILStore, IL = window.IL, db = S.db;
+    const esc = IL.esc;
+    const avatarHues = ["linear-gradient(135deg,#533afd,#8a63f6)","linear-gradient(135deg,#ea2261,#f96bee)","linear-gradient(135deg,#168765,#3ecf8e)","linear-gradient(135deg,#2673c9,#5ca8ff)","linear-gradient(135deg,#995a0a,#e0a83c)","linear-gradient(135deg,#4526c4,#a78bfa)"];
+    const trustOrder = {Gold:0,Silver:1,Bronze:2};
+
+    function renderBookings(){
+      const list = document.getElementById("bookingList");
+      if (!db.bookings.length) { list.innerHTML = '<p class="muted" style="font-size:11px">No sessions booked yet. Pick a slot above.</p>'; return; }
+      list.innerHTML = db.bookings.map(b=>`<div class="connection-row" data-booking="${b.id}"><div class="person-avatar">${esc(b.mentorName.charAt(0))}</div><div class="person-info"><b>${esc(b.mentorName)}</b><small>${esc(b.slot)} · ${esc(b.topic||"General mentorship")} · ₹${b.rate}</small></div><button class="btn btn-danger btn-sm" data-cancel="${b.id}">Cancel</button></div>`).join("");
+      list.querySelectorAll("[data-cancel]").forEach(btn=>btn.addEventListener("click",()=>{
+        db.bookings = db.bookings.filter(x=>x.id!==btn.dataset.cancel);
+        S.saveDB(); renderBookings(); IL.toast("Booking cancelled");
+      }));
+    }
+
+    function openBooking(m){
+      IL.showModal(`<div class="eyebrow">BOOK A SESSION</div><h2 class="page-title" style="font-size:20px">${esc(m.name)}</h2>
+        <p class="muted" style="font-size:11px;margin:4px 0 10px">${esc(m.role)} · <span class="trust ${m.trust.toLowerCase()}">${m.trust} Trust</span> · ${ILIcon("starFill")} ${m.rating} · ${m.sessions} sessions · ₹${m.rate}/session</p>
+        <form id="bookingForm">
+          <div class="form-group"><label>Choose a time slot</label><div class="slot-grid" id="slotGrid">${m.slots.map(s=>`<button type="button" class="slot" data-slot="${esc(s)}">${esc(s)}</button>`).join("")}</div><input type="hidden" name="slot" id="slotInput" required></div>
+          <div class="form-group" style="margin-top:12px"><label for="topicInput">What should the session cover?</label><input class="field" id="topicInput" name="topic" maxlength="120" placeholder="e.g. Review my application for the solar feasibility problem"/></div>
+          <div class="form-actions"><button class="btn btn-primary">Confirm booking · ₹${m.rate}</button></div>
+        </form>
+        <p class="prototype-note">Simulated booking and payment — no money moves and no calendar invite is sent.</p>`);
+      const slotInput = document.getElementById("slotInput");
+      document.querySelectorAll("#slotGrid .slot").forEach(b=>b.addEventListener("click",()=>{
+        document.querySelectorAll("#slotGrid .slot").forEach(x=>x.classList.remove("selected"));
+        b.classList.add("selected"); slotInput.value = b.dataset.slot;
+      }));
+      document.getElementById("bookingForm").addEventListener("submit",e=>{
+        e.preventDefault();
+        const f = new FormData(e.target);
+        if (!f.get("slot")) { IL.toast("Pick a time slot first"); return; }
+        db.bookings.push({id:"b"+Date.now(), mentorId:m.id, mentorName:m.name, slot:f.get("slot"), topic:(f.get("topic")||"").trim(), rate:m.rate, date:"Just booked"});
+        S.saveDB();
+        IL.closeModal();
+        renderBookings();
+        IL.toast("Session with "+m.name.split(" ")[0]+" booked — see you "+f.get("slot").toLowerCase());
+      });
+    }
+
+    document.getElementById("mentorGrid").innerHTML = [...db.mentors].sort((a,b)=>trustOrder[a.trust]-trustOrder[b.trust]).map((m,i)=>`
+      <article class="panel mentor-card">
+        <div class="mentor-avatar" style="background:${avatarHues[i%avatarHues.length]}">${esc(m.name.charAt(0))}</div>
+        <div style="flex:1;min-width:0">
+          <div class="split-head" style="gap:10px"><div><h3 style="margin-bottom:2px">${esc(m.name)}</h3><p class="panel-sub" style="margin:0">${esc(m.role)}</p></div><span class="trust ${m.trust.toLowerCase()}">${m.trust}</span></div>
+          <p style="font-size:11px;color:#64748d;line-height:1.55;margin:10px 0">${esc(m.bio)}</p>
+          <div class="tag-row">${m.domains.map(d=>`<span class="tag">${esc(d)}</span>`).join("")}</div>
+          <div class="card-meta" style="border-top:1px solid #eff2f6;margin-top:12px;padding-top:10px"><span style="display:inline-flex;align-items:center;gap:4px">${ILIcon("starFill")} ${m.rating} rating</span><span>${m.sessions} sessions</span><span>₹${m.rate}/session</span></div>
+          <div class="card-actions" style="margin-top:10px"><button class="btn btn-primary btn-sm" data-book="${m.id}">${ILIcon("calendar")} Book session</button></div>
+        </div>
+      </article>`).join("");
+
+    document.querySelectorAll("[data-book]").forEach(b=>b.addEventListener("click",()=>openBooking(db.mentors.find(m=>m.id===b.dataset.book))));
+    renderBookings();
+  </script>
+</body>
+</html>

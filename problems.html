@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="InfyLink Problem Board — filter problems, gigs, internships and campaigns by skill, city and type. Apply and get verified." />
+  <title>Problem Board · InfyLink</title>
+  <script src="js/auth.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-page="problems">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation"></aside>
+    <main class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <div class="content" id="content">
+        <div class="split-head"><div><div class="eyebrow">PROBLEM BOARD</div><h1 class="page-title">Real problems,<br>near you.</h1><p class="subtitle">Filter by skill, city and type. Apply — the poster selects one solver or team.</p></div><a class="btn btn-primary" href="post-problem.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg> Post a problem</a></div>
+        <div class="filters">
+          <label class="sr-only" for="boardSearch">Search</label><input class="field" id="boardSearch" placeholder="Search problems, skills, orgs..." />
+          <label class="sr-only" for="typeFilter">Type</label><select class="select" id="typeFilter"><option value="">All types</option><option>Problem</option><option>Gig</option><option>Internship</option><option>Campaign</option></select>
+          <label class="sr-only" for="skillFilter">Skill</label><select class="select" id="skillFilter"><option value="">All skills</option></select>
+          <label class="sr-only" for="cityFilter">City</label><select class="select" id="cityFilter"><option value="">All cities</option></select>
+          <label class="sr-only" for="statusFilter">Status</label><select class="select" id="statusFilter"><option value="">All statuses</option><option value="open">Open only</option><option value="in-progress">In progress</option><option value="solved">Solved</option></select>
+          <label class="sr-only" for="sortFilter">Sort</label><select class="select" id="sortFilter"><option value="recent">Most recent</option><option value="funded">Best funded</option><option value="applicants">Most applicants</option><option value="title">Title A–Z</option></select>
+        </div>
+        <div class="results-summary" aria-live="polite"><p class="muted"><strong id="resultCount">0</strong> <span id="resultWord">problems</span> match</p></div>
+        <div class="listing-grid" id="boardGrid"></div>
+      </div>
+      <footer class="footer">© 2026 InfyLink <span>•</span> Post. Solve. Verify.</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/shell.js?v=3"></script>
+  <script>
+    const S = window.ILStore, IL = window.IL, db = S.db;
+    const params = new URLSearchParams(location.search);
+    const skills = [...new Set(db.problems.flatMap(p=>p.skills))].sort();
+    const cities = [...new Set(db.problems.map(p=>p.city))].sort();
+    const skillSel = document.getElementById("skillFilter");
+    skills.forEach(s=>{const o=document.createElement("option");o.textContent=s;skillSel.appendChild(o)});
+    const citySel = document.getElementById("cityFilter");
+    cities.forEach(c=>{const o=document.createElement("option");o.textContent=c;o.value=c;citySel.appendChild(o)});
+
+    const searchEl=document.getElementById("boardSearch"), typeEl=document.getElementById("typeFilter"), statusEl=document.getElementById("statusFilter"), sortEl=document.getElementById("sortFilter"), grid=document.getElementById("boardGrid");
+    searchEl.value = params.get("search")||""; typeEl.value = params.get("type")||""; citySel.value = params.get("city")||""; skillSel.value = params.get("skill")||"";
+
+    function render(){
+      const q=searchEl.value.trim().toLowerCase(), t=typeEl.value, sk=skillSel.value, ci=citySel.value, st=statusEl.value, so=sortEl.value;
+      let list=db.problems.filter(p=>{
+        const hay=(p.title+" "+p.description+" "+p.org+" "+p.city+" "+p.skills.join(" ")+" "+p.type).toLowerCase();
+        if(q && !hay.includes(q)) return false;
+        if(t && p.type!==t) return false;
+        if(sk && !p.skills.includes(sk)) return false;
+        if(ci && p.city!==ci) return false;
+        if(st && p.status!==st) return false;
+        return true;
+      });
+      if(so==="title") list.sort((a,b)=>a.title.localeCompare(b.title));
+      else if(so==="funded") list.sort((a,b)=>(b.raised||0)-(a.raised||0));
+      else if(so==="applicants") list.sort((a,b)=>(b.applicants||0)-(a.applicants||0));
+      document.getElementById("resultCount").textContent=list.length;
+      document.getElementById("resultWord").textContent=list.length===1?"problem":"problems";
+      grid.innerHTML = list.map(p=>IL.problemCard(p)).join("") || '<div class="empty" style="grid-column:1/-1"><svg class="empty-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><strong>No problems match</strong>Try clearing filters — or be the first to post one.</div>';
+      grid.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{const id=Number(b.dataset.save);db.saved=db.saved.includes(id)?db.saved.filter(x=>x!==id):[...db.saved,id];S.saveDB();const on=db.saved.includes(id);b.innerHTML=`${ILIcon(on?"bookmarkFill":"bookmark")} ${on?"Saved":"Save"}`;b.setAttribute("aria-pressed",String(on));IL.toast(on?"Added to saved":"Removed from saved");}));
+    }
+    [searchEl,typeEl,skillSel,citySel,statusEl,sortEl].forEach(el=>{el.addEventListener("input",render);el.addEventListener("change",render)});
+    render();
+  </script>
+</body>
+</html>
